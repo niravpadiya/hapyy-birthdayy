@@ -1,0 +1,906 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>My Love Letter to You</title>
+    <link href="https://fonts.googleapis.com/css2?family=Playfair+Display:ital,wght@0,400..900;1,400..900&family=Cormorant+Garamond:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+    
+    <style>
+        :root {
+            /* Love Letter Theme Colors */
+            --color-parchment: #fff0f5; /* Creamy White/Blush */
+            --color-ink: #5c2a38; /* Deep Brown/Black */
+            --color-seal: #8c4250; /* Deep Red/Burgundy */
+            --color-accent: #c39494; /* Muted Gold/Rose */
+        }
+
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+        
+        /* Progress Bar Animation */
+        @keyframes fillProgress {
+            from { width: 0%; }
+            to { width: 100%; }
+        }
+
+        /* Heart Animation */
+        @keyframes float {
+            0% { transform: translate(0, 0) scale(0); opacity: 0; }
+            10% { opacity: 1; transform: translate(0, 0) scale(1); }
+            100% { transform: translate(var(--x-offset), -100vh) scale(1.5); opacity: 0; }
+        }
+        
+        .progress-bar {
+            height: 3px;
+            background: rgba(255, 255, 255, 0.2);
+            flex-grow: 1;
+            margin: 0 1px;
+            overflow: hidden;
+            border-radius: 2px;
+        }
+
+        .progress-fill {
+            height: 100%;
+            background: var(--color-seal);
+            width: 0%;
+        }
+
+        .progress-fill.active {
+            animation: fillProgress var(--slide-duration) linear forwards;
+            animation-play-state: running; 
+        }
+
+        .heart {
+            position: absolute;
+            bottom: -50px; /* Start below the viewport */
+            color: #ff69b4; /* Pink */
+            font-size: 20px;
+            pointer-events: none;
+            /* Placeholder var(--x-offset) is used in the heart animation JS */
+            animation: float 6s linear infinite;
+        }
+
+
+        body {
+            font-family: 'Cormorant Garamond', serif;
+            background: var(--color-ink); 
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            min-height: 100vh;
+            overflow-x: hidden;
+        }
+
+        .container {
+            width: 100%;
+            max-width: 480px; /* Mobile constraint */
+            height: 100vh;
+            position: relative;
+            background: var(--color-ink);
+            overflow: hidden;
+            transition: max-width 0.5s ease;
+        }
+
+        /* ------------------------------------------- */
+        /* DESKTOP/COMPUTER RATIO FIX (Media Query) */
+        /* ------------------------------------------- */
+        @media (min-width: 768px) {
+            body {
+                background: linear-gradient(135deg, #eee 0%, #ddd 100%);
+            }
+            .container {
+                max-width: 1000px; /* Wider desktop container */
+                height: 90vh; 
+                border-radius: 15px;
+                box-shadow: 0 15px 50px rgba(0, 0, 0, 0.3);
+                overflow: hidden;
+                margin: 5vh auto;
+            }
+
+            .intro-screen, .menu-screen, .letter-screen, .loading-screen, .story-screen {
+                height: 100%;
+                width: 100%;
+            }
+        }
+
+        /* Intro Screen */
+        .intro-screen {
+            background: linear-gradient(135deg, var(--color-parchment) 0%, #fffaf0 100%);
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+            z-index: 300;
+            color: var(--color-ink); 
+            text-align: center;
+            padding: 40px;
+            animation: fadeIn 1s ease-in;
+        }
+
+        @keyframes fadeIn {
+            from { opacity: 0; }
+            to { opacity: 1; }
+        }
+
+        .intro-screen h1 {
+            font-size: 3.8em; 
+            margin-bottom: 5px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            color: var(--color-seal);
+            animation: bounceIn 1s ease-out;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.1);
+        }
+
+        @keyframes bounceIn {
+            0% { transform: scale(0.3); opacity: 0; }
+            100% { transform: scale(1); opacity: 1; }
+        }
+
+        .intro-screen .subtitle {
+            font-size: 1.5em;
+            font-weight: 400;
+            color: var(--color-ink);
+            margin-bottom: 60px;
+            opacity: 0;
+            animation: slideUp 1s ease-out 0.5s forwards;
+            font-family: 'Cormorant Garamond', serif;
+        }
+
+        @keyframes slideUp {
+            from { transform: translateY(30px); opacity: 0; }
+            to { transform: translateY(0); opacity: 1; }
+        }
+
+        .begin-btn {
+            background: var(--color-seal); 
+            color: var(--color-parchment);
+            padding: 18px 50px;
+            border-radius: 5px;
+            font-size: 1.3em;
+            font-weight: 600;
+            cursor: pointer;
+            border: 2px solid var(--color-accent);
+            box-shadow: 0 8px 20px rgba(163, 42, 42, 0.4);
+            transition: all 0.3s ease;
+            opacity: 0;
+            animation: slideUp 1s ease-out 1s forwards;
+            font-family: 'Playfair Display', serif;
+        }
+
+        .begin-btn:hover {
+            transform: translateY(-3px);
+            box-shadow: 0 12px 30px rgba(163, 42, 42, 0.6);
+        }
+
+        /* Menu Screen */
+        .menu-screen {
+            background: linear-gradient(135deg, #f5f5dc 0%, var(--color-parchment) 100%);
+            z-index: 200;
+            gap: 40px;
+        }
+
+        .menu-screen h2 {
+            color: var(--color-ink);
+            font-size: 2.5em;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            text-shadow: 1px 1px 0 rgba(255, 255, 255, 0.5);
+            margin-bottom: 20px;
+        }
+
+        .menu-btn {
+            width: 100%;
+            max-width: 350px;
+            padding: 20px;
+            border-radius: 10px;
+            font-size: 1.3em;
+            font-weight: 500;
+            color: var(--color-ink);
+            font-family: 'Cormorant Garamond', serif;
+            box-shadow: 0 5px 15px rgba(0, 0, 0, 0.1);
+            transition: all 0.3s ease;
+            border: 1px solid var(--color-accent);
+        }
+
+        .menu-btn:hover {
+            transform: translateY(-5px);
+            box-shadow: 0 10px 25px rgba(0, 0, 0, 0.2);
+        }
+
+        .menu-btn.love-letter {
+            background: var(--color-parchment);
+            color: var(--color-seal);
+            border: 2px solid var(--color-seal);
+        }
+
+        .menu-btn.photo-story {
+            background: #fff;
+            color: var(--color-ink);
+            border: 1px solid var(--color-ink);
+        }
+
+        .back-btn {
+            position: absolute;
+            top: 20px;
+            left: 20px;
+            background: rgba(0, 0, 0, 0.2);
+            color: var(--color-parchment);
+            border: none;
+            padding: 10px 20px;
+            border-radius: 25px;
+            font-size: 1em;
+            font-weight: 600;
+            cursor: pointer;
+            z-index: 1000;
+            transition: all 0.3s;
+            backdrop-filter: blur(5px); 
+        }
+
+        .back-btn:hover {
+            background: rgba(0, 0, 0, 0.4);
+            transform: scale(1.05);
+        }
+
+        /* Love Letter Screen */
+        .letter-screen {
+            background: linear-gradient(180deg, var(--color-parchment) 0%, #fffaf0 100%);
+            padding: 30px 20px;
+            align-items: flex-start;
+            /* Added for mobile viewability if letter container itself is too tall */
+            height: 100%; 
+            overflow-y: auto; 
+        }
+
+        .letter-content {
+            background: var(--color-parchment);
+            padding: 40px 30px;
+            border-radius: 5px;
+            max-width: 400px;
+            /* Box-shadow for a paper-like feel */
+            box-shadow: 0 10px 30px rgba(0,0,0,0.1), 0 0 0 5px rgba(184, 134, 11, 0.1); 
+            border: 1px solid rgba(0, 0, 0, 0.05);
+            margin-top: 60px; 
+            margin-bottom: 20px;
+            font-family: 'Cormorant Garamond', serif;
+
+            /* ===== FIX: Make Letter Content Scrollable ===== */
+            max-height: 80vh; /* Limit the element's height to 80% of the viewport height */
+            overflow-y: auto; /* Add vertical scrollbar if content exceeds max-height */
+            /* ============================================= */
+        }
+
+        .letter-content::before {
+            content: '📜'; /* Scroll/Parchment emoji */
+            position: absolute;
+            top: -25px;
+            left: 50%;
+            transform: translateX(-50%) rotate(0deg); 
+            font-size: 3.5em;
+            text-shadow: 0 0 5px var(--color-seal);
+        }
+
+        .letter-content h3 {
+            color: var(--color-seal);
+            font-size: 2.2em;
+            margin-bottom: 25px;
+            font-family: 'Playfair Display', serif;
+            font-style: italic;
+            font-weight: 500;
+        }
+
+        .letter-content p {
+            color: var(--color-ink);
+            font-size: 1.2em;
+            line-height: 1.8;
+            margin-bottom: 20px;
+            text-indent: 1.5em; /* Classic letter indent */
+            font-weight: 400;
+        }
+
+        .letter-signature {
+            text-align: right;
+            font-style: italic;
+            margin-top: 40px;
+            color: var(--color-seal);
+            font-size: 1.5em;
+            font-family: 'Playfair Display', serif;
+            font-weight: 700;
+        }
+
+        /* Loading Screen */
+        .loading-screen {
+            background: linear-gradient(135deg, var(--color-ink) 0%, #1e1e1e 100%);
+            color: white;
+            z-index: 400;
+            text-align: center;
+        }
+
+        .loader {
+            border: 5px solid rgba(255, 255, 255, 0.3);
+            border-top: 5px solid var(--color-seal);
+            border-radius: 50%;
+            width: 50px;
+            height: 50px;
+            animation: spin 1s linear infinite;
+            margin-bottom: 20px;
+        }
+
+        @keyframes spin {
+            0% { transform: rotate(0deg); }
+            100% { transform: rotate(360deg); }
+        }
+
+        .loading-text {
+            font-size: 1.5em;
+            font-family: 'Playfair Display', serif;
+            margin-bottom: 10px;
+        }
+        
+        .love-message {
+             font-size: 1em;
+             color: #ff69b4;
+             font-family: 'Cormorant Garamond', serif;
+        }
+
+
+        /* Story Screen */
+        .story-screen {
+            background: linear-gradient(135deg, #f0f0f0 0%, #e0e0e0 100%);
+        }
+        
+        /* FIX 1: Set story-content to take up full available space */
+        .story-content {
+            background: var(--color-ink); 
+            width: 100%;
+            height: 100%; 
+            position: relative; 
+            display: flex;
+            flex-direction: column; /* Organize children vertically */
+        }
+        
+        .progress-bars {
+            display: flex;
+            padding: 8px 10px;
+            background: rgba(0, 0, 0, 0.8);
+            width: 100%;
+            z-index: 50;
+        }
+
+        /* FIX 2: slides-wrapper takes up all remaining vertical space */
+        .slides-wrapper {
+            background: var(--color-parchment); 
+            position: relative; 
+            overflow: hidden; 
+            width: 100%;
+            flex-grow: 1; /* Make it fill the remaining height */
+        }
+        
+        /* Modified slides container for absolute positioning */
+        #slidesContainer {
+            position: relative;
+            height: 100%;
+            width: 100%;
+        }
+
+        .slide {
+            position: absolute; /* Stack slides on top of each other */
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%; /* Key change: Must be 100% of its parent (#slidesContainer) */
+            display: flex;
+            justify-content: center;
+            align-items: center;
+            opacity: 0; /* Hidden by default */
+            transition: opacity 0.5s ease-in-out; /* BUTTERY SMOOTH TRANSITION */
+            z-index: 10; /* Below touch zones */
+            pointer-events: none; /* Allows clicks to pass through to the touch zones */
+        }
+
+        .slide.active {
+            opacity: 1; /* Show the active slide */
+            pointer-events: auto; /* Re-enable pointer events for the active slide content */
+        }
+
+        .slide img {
+            width: 100%;
+            height: 100%;
+            /* Now works correctly with 100% height from its parent */
+            object-fit: contain; 
+            /* Background visible when the image does not cover the entire slide area */
+            background-color: var(--color-ink); 
+            border-radius: 0; 
+            filter: none; 
+        }
+
+        .touch-zones {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            height: 100%;
+            z-index: 20;
+            display: flex;
+        }
+
+        .touch-left, .touch-right {
+            flex: 1;
+            height: 100%;
+            cursor: pointer;
+        }
+
+        .pause-indicator {
+            position: absolute;
+            top: 50%;
+            left: 50%;
+            transform: translate(-50%, -50%);
+            background: rgba(0, 0, 0, 0.7);
+            color: white;
+            padding: 20px 30px;
+            border-radius: 10px;
+            font-size: 2em;
+            opacity: 0;
+            pointer-events: none;
+            transition: opacity 0.3s ease;
+            z-index: 30;
+        }
+
+        .pause-indicator.show {
+            opacity: 1;
+            pointer-events: auto;
+        }
+
+        /* Common Screen Styles */
+        .menu-screen, .letter-screen, .story-screen, .loading-screen {
+            position: absolute;
+            top: 0;
+            left: 0;
+            width: 100%;
+            /* Ensure all screens take up 100% height */
+            height: 100%; 
+            display: flex;
+            flex-direction: column;
+            justify-content: center;
+            align-items: center;
+        }
+
+        .hidden {
+            display: none !important;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <div class="intro-screen" id="introScreen">
+            <h1>A Special Delivery</h1>
+            <div class="subtitle">To celebrate your wonderful birthday 🌹</div>
+            <button class="begin-btn" id="beginBtn">Unseal the Contents</button>
+        </div>
+
+        <div class="menu-screen hidden" id="menuScreen">
+            <button class="back-btn" id="backFromMenu">← Back</button>
+            <h2>The Gift Awaits</h2>
+            <button class="menu-btn love-letter" id="letterBtn">
+                📜 letter for you ❤️
+            </button>
+            <button class="menu-btn photo-story" id="storyBtn">
+                🖼️ movements 
+            </button>
+        </div>
+
+        <div class="letter-screen hidden" id="letterScreen">
+            <button class="back-btn" id="backFromLetter">← Back</button>
+            <div class="letter-content">
+                <h3>Hey happy birthday Ridhhi </h3>
+                <p>
+Happy Birthday, my Ridhhi 🌸
+Every time I look at you, I realize how beautifully love can exist in this world soft, pure, and endlessly giving. You came into my life like a calm after the storm, bringing peace to my chaos and light to every dark corner of my heart. On this special day, I don’t just celebrate the day you were born I celebrate you, the warmth of your soul, the kindness in your heart, and the way your smile makes everything feel right. You’re not just my love, Ridhhi, you’re my home the place where my heart finds comfort, my dreams find meaning, and my soul finds rest. I’m so proud of the person you are and so grateful for every little moment that I get to spend with you.
+May your day be filled with laughter, love, and everything you’ve ever wished for because someone as rare and beautiful as you deserves nothing less than the world itself. ❤️
+Five years of creating the absolute best memories—and surviving our weekly fights! Thank you for being the person who supports me through every single problem in my life. You are truly special, and I'm so grateful for you.
+Honestly, even with our shared anger issues and the fact that you somehow always win (thanks to that cute face and sweet voice!), I wouldn't trade our dynamic for anything. It means I get to say "sorry for my mistake" every time, and you get to keep that perfect winning streak! 😉
+I cherish every moment we spend together, especially those late nights after 10 PM. I constantly wish that time would freeze, and the night would never end.
+Sending all my love to my favorite person. I love you!
+
+                </p>
+                <div class="letter-signature">
+                    Forever yours,<br>
+                    With all my love ❤️
+                </div>
+            </div>
+        </div>
+
+        <div class="loading-screen hidden" id="loadingScreen">
+            <div class="loader"></div>
+            <div class="loading-text">Sealing your memories...</div>
+            <div class="love-message">
+                Preparing something eternal just for you ✨
+            </div>
+        </div>
+
+        <div class="story-screen hidden" id="storyScreen">
+            <div class="story-content">
+                <button class="back-btn" id="backFromStory">← Back</button>
+                <div class="progress-bars" id="progressBars"></div>
+                <div class="hearts-container" id="heartsContainer"></div>
+                <div class="slides-wrapper">
+                    <div id="slidesContainer"></div>
+                    <div class="touch-zones">
+                        <div class="touch-left" id="touchLeft"></div>
+                        <div class="touch-right" id="touchRight"></div>
+                    </div>
+                </div>
+                <div class="pause-indicator" id="pauseIndicator">❚❚</div>
+            </div>
+            <audio id="bgMusic" preload="auto" loop>
+                <source src="https://www.dropbox.com/scl/fi/g2ze0h04pz3n65uzpw1rm/Khayaal.mp3?rlkey=f4fm3ei0vkaqwnuriuye73za3&st=uu4ib3ay&dl=1" type="audio/mpeg">
+                Your browser does not support the audio element.
+            </audio>
+        </div>
+    </div>
+
+    <script>
+        // The list of photo URLs for the slideshow
+        const photos = [ 
+"https://www.dropbox.com/scl/fi/hyhyh5n1ipv0692lik5jw/1.png?rlkey=3ldo8xyq1qz24lt1sjmzflebl&st=826hzjht&dl=1",
+"https://www.dropbox.com/scl/fi/a0mnsf0jt9alx86hnm6kz/2.png?rlkey=7quhqwkfu127nve35l6lh883c&st=3nwr14vx&dl=1",
+"https://www.dropbox.com/scl/fi/7j71uk0vaw9s40pq3ndhh/3.png?rlkey=me0y1dxjhii49hx8s083pszlm&st=uedz6krg&dl=1",
+"https://www.dropbox.com/scl/fi/d38oztkyuxpos3z60a6es/photonirav.png?rlkey=ayzdg234t61l79ahknr4fz0g5&st=ynlv3780&dl=1",
+"https://www.dropbox.com/scl/fi/llbsh7vgdpy031y6w0rqw/5.png?rlkey=w61cjf3zoe2u2wx2xk3rh203f&st=kxy7i9xv&dl=1",
+"https://www.dropbox.com/scl/fi/hhfk14262uggksfdis04p/6.png?rlkey=ns58ty2p07ey3m75fssl9bpwz&st=8isda6ss&dl=1",
+"https://www.dropbox.com/scl/fi/rl9mn072elydg0ti0yms8/7.png?rlkey=62u7feyn7m6wcvm1ni4h0lae7&st=o05e91rr&dl=1",
+"https://www.dropbox.com/scl/fi/7ii1ju3b7550fqpq6gmd5/8.png?rlkey=j9xxij92k9iqfzw7pwqu6hu45&st=0t8uiq9c&dl=1",
+"https://www.dropbox.com/scl/fi/7diopy0drzytqkps2sxtx/10.png?rlkey=6opjdkgr9cifukaeqfruon3mt&st=9dmtdz8e&dl=1",
+"https://www.dropbox.com/scl/fi/p8ny373qi2d5oxp5fk89o/11.png?rlkey=futotlpfdpn6i7e8ycor3frl3&st=j5tyc2s7&dl=1",
+        ];
+        
+        const SLIDE_DURATION = 3000; // 3 seconds per slide
+        const MUSIC_VOLUME = 0.6;
+        let isMusicPlaying = false; // Flag to track if music has been initiated
+
+        let currentSlide = 0;
+        let isPlaying = false; // Tracks if the slideshow is running/paused
+        let slideTimer;
+        let heartInterval;
+
+        // Element Selectors
+        const screens = {
+            intro: document.getElementById('introScreen'),
+            menu: document.getElementById('menuScreen'),
+            letter: document.getElementById('letterScreen'),
+            loading: document.getElementById('loadingScreen'),
+            story: document.getElementById('storyScreen')
+        };
+
+        const elements = {
+            beginBtn: document.getElementById('beginBtn'),
+            letterBtn: document.getElementById('letterBtn'),
+            storyBtn: document.getElementById('storyBtn'),
+            backFromMenu: document.getElementById('backFromMenu'), 
+            backFromLetter: document.getElementById('backFromLetter'),
+            backFromStory: document.getElementById('backFromStory'),
+            progressBars: document.getElementById('progressBars'),
+            slidesContainer: document.getElementById('slidesContainer'),
+            touchLeft: document.getElementById('touchLeft'),
+            touchRight: document.getElementById('touchRight'),
+            pauseIndicator: document.getElementById('pauseIndicator'),
+            heartsContainer: document.getElementById('heartsContainer'),
+            bgMusic: document.getElementById('bgMusic')
+        };
+
+        // --- Utility Functions ---
+
+        function preloadPhotos(urls, count = 5) {
+            const imagesToLoad = urls.slice(0, Math.min(count, urls.length));
+            const promises = imagesToLoad.map(url => {
+                return new Promise((resolve) => {
+                    const img = new Image();
+                    img.onload = resolve;
+                    img.onerror = resolve; // Resolve even on error to not block loading
+                    img.src = url;
+                });
+            });
+            return Promise.all(promises);
+        }
+
+        /**
+         * This function starts the music once upon the first user interaction 
+         * and sets the flag to prevent repeated attempts.
+         */
+        function initiateMusic() {
+            if (isMusicPlaying) return;
+            elements.bgMusic.volume = MUSIC_VOLUME; 
+            elements.bgMusic.play()
+                .then(() => {
+                    isMusicPlaying = true;
+                })
+                .catch(e => console.log('Music play blocked (user gesture required):', e));
+        }
+
+        // --- Screen Management Functions ---
+        function showScreen(screen) {
+            // Hide all screens
+            Object.values(screens).forEach(s => s.classList.add('hidden'));
+            // Show the target screen
+            screen.classList.remove('hidden');
+        }
+
+        function navigateTo(targetScreen, isFromIntro = false) {
+            // Stop the slideshow when navigating away from the story
+            if (targetScreen !== screens.story && targetScreen !== screens.loading) {
+                stopStory();
+            }
+
+            if (targetScreen === screens.loading) {
+                showScreen(screens.loading);
+                
+                // Ensure a minimum visual loading time
+                const minLoadingTime = new Promise(resolve => setTimeout(resolve, 1000)); 
+
+                // Preload photos and wait for the minimum time before starting the story
+                Promise.all([preloadPhotos(photos, 5), minLoadingTime])
+                    .then(() => {
+                        showScreen(screens.story);
+                        startStory();
+                    })
+                    .catch(error => {
+                        console.error("Error preloading photos (starting story anyway):", error);
+                        showScreen(screens.story);
+                        startStory();
+                    });
+            } else {
+                showScreen(targetScreen);
+                if (targetScreen === screens.intro && !isFromIntro) {
+                    elements.intro.style.animation = 'fadeIn 0.5s ease-in';
+                }
+            }
+        }
+
+        // --- Story/Slideshow Functions ---
+
+        function generateSlides() {
+            elements.slidesContainer.innerHTML = '';
+            elements.progressBars.innerHTML = '';
+            
+            photos.forEach((url, index) => {
+                // Create Slide
+                const slideDiv = document.createElement('div');
+                slideDiv.className = 'slide';
+                slideDiv.id = `slide-${index}`;
+                const img = document.createElement('img');
+                img.src = url;
+                img.alt = `Memory ${index + 1}`;
+                slideDiv.appendChild(img);
+                elements.slidesContainer.appendChild(slideDiv);
+
+                // Create Progress Bar
+                const barDiv = document.createElement('div');
+                barDiv.className = 'progress-bar';
+                const fillDiv = document.createElement('div');
+                fillDiv.className = 'progress-fill';
+                fillDiv.id = `progress-fill-${index}`;
+                barDiv.appendChild(fillDiv);
+                elements.progressBars.appendChild(barDiv);
+            });
+
+            if (photos.length > 0) {
+                // Set CSS variable for animation duration
+                elements.story.style.setProperty('--slide-duration', `${SLIDE_DURATION / 1000}s`);
+            }
+        }
+
+        function showSlide(index) {
+            // Logic to wrap around the slides
+            if (index < 0) {
+                currentSlide = photos.length - 1; 
+            } else if (index >= photos.length) {
+                currentSlide = 0; 
+            } else {
+                currentSlide = index;
+            }
+
+            // Apply 'active' class for the opacity transition
+            document.querySelectorAll('.slide').forEach((slide, i) => {
+                slide.classList.remove('active');
+                if (i === currentSlide) {
+                    slide.classList.add('active');
+                }
+            });
+
+            // Handle progress bars
+            document.querySelectorAll('.progress-fill').forEach((fill, i) => {
+                fill.classList.remove('active');
+                fill.style.width = '0%'; 
+                fill.style.animationPlayState = 'initial'; 
+                
+                if (i < currentSlide) {
+                    fill.style.width = '100%'; // Completed slides are full
+                } else if (i === currentSlide) {
+                    // Start the animation for the current slide
+                    void fill.offsetWidth; // Trigger reflow to restart animation
+                    fill.classList.add('active'); 
+                    if (!isPlaying) {
+                         fill.style.animationPlayState = 'paused';
+                    }
+                }
+            });
+        }
+
+        function nextSlide() {
+            if (currentSlide === photos.length - 1) {
+                // Loop back to the start
+                showSlide(0);
+            } else {
+                showSlide(currentSlide + 1);
+            }
+            
+            if (isPlaying) {
+                startTimer(); 
+            }
+        }
+
+        function startTimer() {
+            clearTimeout(slideTimer);
+            if (isPlaying) {
+                slideTimer = setTimeout(nextSlide, SLIDE_DURATION);
+            }
+        }
+
+        function pauseStory() {
+            if (!isPlaying) return;
+            isPlaying = false;
+            clearTimeout(slideTimer);
+            elements.pauseIndicator.classList.add('show');
+            
+            const currentFill = document.getElementById(`progress-fill-${currentSlide}`);
+            if (currentFill) {
+                currentFill.style.animationPlayState = 'paused';
+            }
+        }
+
+        function resumeStory() {
+            if (isPlaying) return;
+            isPlaying = true;
+            elements.pauseIndicator.classList.remove('show');
+            startTimer();
+            
+            const currentFill = document.getElementById(`progress-fill-${currentSlide}`);
+            if (currentFill) {
+                currentFill.style.animationPlayState = 'running';
+            }
+        }
+
+        function startStory() {
+            if (photos.length === 0) return;
+            
+            generateSlides();
+            showSlide(0);
+            resumeStory(); // Also starts the timer
+            startHeartAnimation();
+        }
+
+        function stopStory() {
+            isPlaying = false;
+            clearTimeout(slideTimer);
+            clearInterval(heartInterval); // Stop heart creation
+            heartInterval = null;
+
+            // Note: Background music is intentionally left running
+            
+            elements.heartsContainer.innerHTML = ''; // Clear existing hearts
+            elements.pauseIndicator.classList.remove('show');
+        }
+
+        // --- Aesthetic Heart Animation ---
+        function createHeart() {
+            const heart = document.createElement('div');
+            heart.classList.add('heart');
+            heart.innerHTML = '❤️'; 
+            heart.style.left = `${Math.random() * 100}%`;
+            heart.style.fontSize = `${Math.random() * 20 + 15}px`;
+            heart.style.animationDuration = `${Math.random() * 3 + 4}s`; 
+            heart.style.animationDelay = `-${Math.random() * 4}s`; 
+            // Set a random horizontal shift for the animation
+            heart.style.setProperty('--x-offset', `${(Math.random() - 0.5) * 50}px`); 
+
+            elements.heartsContainer.appendChild(heart);
+            
+            // Remove the heart element after its animation duration
+            setTimeout(() => {
+                heart.remove();
+            }, 6000);
+        }
+
+        function startHeartAnimation() {
+            if (!heartInterval) {
+                // Create a new heart every 300ms
+                heartInterval = setInterval(createHeart, 300); 
+            }
+        }
+
+
+        // --- Event Listeners ---
+        document.addEventListener('DOMContentLoaded', () => {
+            // 1. Intro Button (Initial Interaction) - Music starts here
+            elements.beginBtn.addEventListener('click', () => {
+                initiateMusic(); // Plays the music
+                navigateTo(screens.menu, true);
+            });
+
+            // 2. Menu Buttons
+            elements.letterBtn.addEventListener('click', () => {
+                navigateTo(screens.letter);
+            });
+            
+            elements.storyBtn.addEventListener('click', () => {
+                navigateTo(screens.loading); 
+            });
+
+            // 3. Back Buttons
+            elements.backFromMenu.addEventListener('click', () => {
+                navigateTo(screens.intro);
+            });
+
+            elements.backFromLetter.addEventListener('click', () => {
+                navigateTo(screens.menu);
+            });
+
+            elements.backFromStory.addEventListener('click', () => {
+                navigateTo(screens.menu);
+            });
+            
+            // 4. Story Interaction (Click/Tap for immediate photo change)
+
+            // Go to previous slide
+            elements.touchLeft.addEventListener('click', (e) => {
+                e.stopPropagation();
+                clearTimeout(slideTimer); 
+                showSlide(currentSlide - 1); 
+                if (isPlaying) {
+                    startTimer(); 
+                }
+            });
+
+            // Go to next slide
+            elements.touchRight.addEventListener('click', (e) => {
+                e.stopPropagation();
+                clearTimeout(slideTimer); 
+                showSlide(currentSlide + 1); 
+                if (isPlaying) {
+                    startTimer(); 
+                }
+            });
+
+            // Double-click/Double-tap to manually toggle Pause/Play of the slideshow only
+            const slidesWrapper = document.querySelector('.slides-wrapper');
+            if (slidesWrapper) {
+                slidesWrapper.addEventListener('dblclick', (e) => {
+                    e.preventDefault(); // Prevent double-tap zoom on mobile
+                    if (isPlaying) {
+                        pauseStory();
+                    } else {
+                        resumeStory();
+                    }
+                });
+            }
+            
+            // Allow clicking the pause indicator to resume the slideshow
+            elements.pauseIndicator.addEventListener('click', (e) => {
+                e.stopPropagation();
+                if (!isPlaying) {
+                    resumeStory();
+                }
+            });
+
+
+            // Initialize on the intro screen
+            showScreen(screens.intro);
+        });
+    </script>
+</body>
+</html>
